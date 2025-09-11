@@ -3,11 +3,12 @@ const Income = require('../models/Income');
 
 //Add income source
 exports.addIncome = async (req, res) => {
-    // FIX: Use consistent casing for the variable name (userId)
     const userId = req.user.id;
+    console.log("Adding income for user ID:", userId);
 
     try {
         const { icon, source, amount, date } = req.body;
+        console.log("Request data:", { icon, source, amount, date }); // ✅ Fixed: Log actual data
 
         //Validation check for missing fields
         if (!source || !amount || !date) {
@@ -15,7 +16,7 @@ exports.addIncome = async (req, res) => {
         }
 
         const newIncome = new Income({
-            userId, // This now correctly refers to the variable above
+            userId,
             icon,
             source,
             amount,
@@ -23,9 +24,10 @@ exports.addIncome = async (req, res) => {
         });
 
         await newIncome.save();
+        console.log("Income created successfully:", newIncome); // ✅ Fixed: Log after creation
         res.status(200).json(newIncome);
     } catch (error) {
-        console.error("ADD INCOME FAILED:", error); // Added logging for better debugging
+        console.error("ADD INCOME FAILED:", error);
         res.status(500).json({ message: "Server Error", error: error.message });
     }
 };
@@ -48,8 +50,6 @@ exports.deleteIncome = async (req, res) => {
     const incomeId = req.params.id;
 
     try {
-        // FIX: Security vulnerability patched.
-        // This query now ensures a user can only delete their own income.
         const income = await Income.findOneAndDelete({ _id: incomeId, userId: userId });
 
         if (!income) {
@@ -64,11 +64,9 @@ exports.deleteIncome = async (req, res) => {
 
 //Download Excel
 exports.downloadIncomeExcel = async (req, res) => {
-    // FIX: Changed variable name 'user' to 'userId' for consistency
     const userId = req.user.id;
 
     try {
-        // This query now correctly uses the 'userId' variable
         const income = await Income.find({ userId }).sort({ date: -1 });
 
         //Prepare data for excel

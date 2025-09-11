@@ -3,8 +3,8 @@ import { LuArrowRight } from "react-icons/lu";
 import moment from "moment";
 import TranscationInfoCard from "../Cards/TranscationInfoCard";
 
-const RecentTranscations = ({ transcations, onSeeMore }) => {
-  console.log("Transactions data:", transcations);
+const RecentTranscations = ({ transactions, onSeeMore }) => {
+  console.log("Transactions data:", transactions);
   return (
     <div className="card">
       <div className="flex items-center justify-between">
@@ -16,7 +16,7 @@ const RecentTranscations = ({ transcations, onSeeMore }) => {
       </div>
 
       <div className="mt-6">
-        {transcations?.slice(0, 5)?.map((item) => (
+        {transactions?.slice(0, 5)?.map((item) => (
           <TranscationInfoCard
             key={item._id}
             title={item.type == "expense" ? item.category : item.source}

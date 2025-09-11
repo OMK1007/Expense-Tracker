@@ -61,16 +61,21 @@ exports.getDashboardData = async (req, res) => {
         res.json({
             totalBalance: (totalIncome[0]?.total || 0) - (totalExpense[0]?.total || 0),
             totalIncome: totalIncome[0]?.total || 0,
-            totalExpenses: totalExpense[0]?.total || 0,
+            totalExpense: totalExpense[0]?.total || 0,
             expensesLast30Days: {
                 total: expensesLast30Days,
                 transactions: last30DaysExpenseTransactions
             },
             recentTransactions: lastTransactions,
+            incomeLast60Days: {
+                // ✅ FIX: Use the correct variable name here
+                total: incomeLast60Days, 
+                transactions: last60DaysIncomeTransactions
+            }
         });
 
     } catch (error) {
-        console.error("DASHBOARD ERROR:", error); // Log the full error for easier debugging
+        console.error("DASHBOARD ERROR:", error);
         res.status(500).json({ message: "Server Error", error: error.message });
     }
 };

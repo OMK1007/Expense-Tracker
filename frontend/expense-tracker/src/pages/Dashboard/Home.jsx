@@ -11,6 +11,11 @@ import { IoMdCard } from "react-icons/io";
 import { addThousandsSeparator } from "../../utils/helper";
 import RecentTranscations from "../../components/Dashboard/RecentTranscations";
 import TranscationInfoCard from "../../components/Cards/TranscationInfoCard";
+import FinanceOverview from "../../components/Dashboard/FinanceOverview";
+import ExpenseTranscations from "../../components/Dashboard/ExpenseTranscations";
+import Last30DaysExpenses from "../../components/Dashboard/Last30DaysExpenses";
+import RecentIncomeWithChart from "../../components/Dashboard/RecentIncomeWithChart";
+import RecentIncome from "../../components/Dashboard/RecentIncome";
 
 const Home = () => {
   useUserAuth();
@@ -28,14 +33,11 @@ const Home = () => {
     try {
       const response = await axiosInstance.get(API_PATHS.DASHBOARD.GET_DATA);
 
-      // console.log("API Response:", response.data); // Add this for debugging
-
       if (response.data) {
         setdashboardData(response.data);
       }
     } catch (error) {
       // console.error("API Error:", error.response || error.message || error);
-      // You might want to show a user-friendly error message here
     } finally {
       setLoading(false);
     }
@@ -49,6 +51,11 @@ const Home = () => {
     <DashboardLayout activeMenu="Dashboard">
       <div className="my-5 mx-auto">
         {loading && <div className="text-center py-4">Loading...</div>}
+
+        {console.log(
+          "30 Day Transactions:",
+          dashboardData?.expensesLast30Days?.transactions
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <InfoCard
@@ -73,13 +80,38 @@ const Home = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           <RecentTranscations
-            transcations={dashboardData?.recentTransactions}
+            transactions={dashboardData?.recentTransactions}
             onSeeMore={() => navigate("/expense")}
+          />
+          <FinanceOverview
+            totalBalance={dashboardData?.totalBalance || 0}
+            totalIncome={dashboardData?.totalIncome || 0}
+            totalExpense={dashboardData?.totalExpense || 0}
+          />
+
+          <ExpenseTranscations
+            transcations={dashboardData?.expensesLast30Days?.transactions || []}
+            onSeeMore={() => navigate("/expense")}
+          />
+
+          <Last30DaysExpenses
+            data={dashboardData?.expensesLast30Days?.transactions || []}
+          />
+
+          <RecentIncomeWithChart
+            data={
+              dashboardData?.incomeLast60Days?.transactions?.slice(0, 4) || []
+            }
+            totalIncome={dashboardData?.totalIncome || 0}
+          />
+
+          <RecentIncome
+            transactions={dashboardData?.incomeLast60Days?.transactions || []}
+            onSeeMore={() => navigate("/income")}
           />
         </div>
       </div>
     </DashboardLayout>
   );
 };
-
 export default Home;
